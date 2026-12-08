@@ -44,7 +44,7 @@ public class playerAnimate : MonoBehaviour
 	public void Attack() {
 		
 		if (nAttack == 0) {
-			StartAttack();
+			StartAttackAnimate();
 		}
 
 		else {
@@ -54,7 +54,7 @@ public class playerAnimate : MonoBehaviour
 		return;
 	}
 
-	void StartAttack() {
+	void StartAttackAnimate() {
 
 		nAttack = 1;
 		nMode = 2;
@@ -71,14 +71,36 @@ public class playerAnimate : MonoBehaviour
 
 		nAttack++;
 
-		animator.SetInteger(attackHash, nAttack);
+		if (nAttack > 5) {
+			playerAttack.instance.canAttack = true;
+		}
+		else {
+			animator.SetInteger(attackHash, nAttack);
+		}
 
 		return;
 	}
 
+	// called by animation
+	void StartAttack() {
+
+		playerAttack.instance.StartAttack();
+
+		return;
+
+	}
+
+	void EndAttack() {
+
+		playerAttack.instance.EndAttack();
+
+		return;
+
+	}
+
 
 	// end
-	void EndAnimate() {
+	public void EndAnimate() {
 
 		nMode = 0;
 		nAttack = 0;

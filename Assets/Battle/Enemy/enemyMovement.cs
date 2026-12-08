@@ -5,11 +5,15 @@ public class enemyMovement : MonoBehaviour
 	[SerializeField] Rigidbody2D rb;
 	[SerializeField] SpriteRenderer sr;
 	[SerializeField] Parameter enemyParameter, playerParameter;
+	[SerializeField] enemyAnimate anim;
 
 	Transform player;
 	Vector2 v = new Vector2(0, 0);
-	bool isMoving = true;
+	public bool canMove = true;
+	public bool isAttacking = false;
 	float playerBoxSize, enemyBoxSize;
+	Quaternion qLeft = new Quaternion(0, -1, 0, 0);
+	Quaternion qRight = new Quaternion(0, 0, 0, 1);
 
 	void Start()
 	{
@@ -21,10 +25,10 @@ public class enemyMovement : MonoBehaviour
 
 	void FixedUpdate()
 	{
-		sr.sortingOrder = (int)(-10 * rb.position.y);
+		sr.sortingOrder = (int)(-10 * rb.position.y - 1);
 
-		if (isMoving) Movement();
-		SetIsMoving();
+		if (canMove) Movement();
+		SetBool();
 	}
 
 	void Movement() {
@@ -66,15 +70,24 @@ public class enemyMovement : MonoBehaviour
 		v.y = y;
 		rb.MovePosition(v);
 
+		// miscellaneous
+		Other(dx, dy);
+
 		return;
 	}
 
 
-	void SetIsMoving() {
+	void SetBool() {
+
+		// attacking
+		if (isAttacking) {
+			canMove = false;
+			return;
+		}
 
 		// lane
 		if (System.Math.Abs(rb.position.y - player.position.y) > 0.001f) {
-			isMoving = true;
+			canMove = true;
 			return;
 		}
 
@@ -85,8 +98,42 @@ public class enemyMovement : MonoBehaviour
 		float d1 = (rb.position - v).sqrMagnitude;
 		float d2 = enemyParameter.attackRange * enemyParameter.attackRange;
 
-		isMoving = (d1 >= d2);
+		canMove = (d1 >= d2);
+
+		// start attack
+		if (!canMove) {
+			bool b = (this.transform.position.x > player.position.x);
+			this.transform.rotation = b ? qLeft : qRight;
+
+			isAttacking = true;
+			anim.StartAttack();
+		}
 
 		return;
 	}
+
+	
+	void Other(float dx, float dy) {
+
+		// rotate
+		if (dx > 0) {
+			this.transform.rotation = qRight;
+		}
+		else if (dx < 0) {
+			this.transform.rotation = qLeft;
+		}
+/*
+
+		// animate
+		if (dx != 0 || dy != 0) {
+			playerAnimate.instance.StartRun();
+		}
+		else {
+			playerAnimate.instance.EndRun();
+		}
+*/
+		return;
+
+	}
+
 }
